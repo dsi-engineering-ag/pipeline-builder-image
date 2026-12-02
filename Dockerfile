@@ -49,6 +49,12 @@ RUN curl -sSfL https://github.com/CycloneDX/cyclonedx-cli/releases/download/v${C
   && chmod +x /usr/local/bin/cyclonedx \
   && cyclonedx --version
 
+# Install syft
+ARG SYFT_VERSION=1.57.2
+RUN curl -sSfL https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz \
+  | tar -xz --no-same-owner -C /usr/local/bin syft \
+  && syft version
+
 # Install dtrack
 COPY --chmod=755 dependency-track.mjs /usr/local/bin/dependency-track.mjs
 RUN ln -s /usr/local/bin/dependency-track.mjs /usr/local/bin/dtrack \
