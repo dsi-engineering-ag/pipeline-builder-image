@@ -12,8 +12,6 @@ if (!apiKey || !apiKey.trim()) {
 
 const dtrackUrl = (process.env.DEPENDENCY_TRACK_URL?.trim() || "https://dtrack.dsiag.ch").replace(/\/+$/, "");
 
-const VALID_ENVS = new Set(["preview", "prod"]);
-
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -30,8 +28,8 @@ const command = positionals[0];
 function usage() {
   console.error(
     `Usage:
-  dtrack upload --parent <parent> --env <preview|prod> [--sbom <name>=<path> ...] [--oci-sbom <name>=<image> ...]
-  dtrack analyze [--parent <parent>] --env <preview|prod> --project <name> [...]`
+  dtrack upload --parent <parent> --env <env> [--sbom <name>=<path> ...] [--oci-sbom <name>=<image> ...]
+  dtrack analyze [--parent <parent>] --env <env> --project <name> [...]`
   );
   process.exit(1);
 }
@@ -188,8 +186,9 @@ async function uploadBom(parent, parentUuid, env, rawName, rawBom) {
 }
 
 async function uploadCommand() {
-  const { parent, env, sbom = [], "oci-sbom": ociSbom = [] } = values;
-  if (!parent || !VALID_ENVS.has(env) || (!sbom.length && !ociSbom.length)) {
+  const { parent, sbom = [], "oci-sbom": ociSbom = [] } = values;
+  const env = values.env?.trim();
+  if (!parent || !env || (!sbom.length && !ociSbom.length)) {
     usage();
   }
 
@@ -212,8 +211,9 @@ async function uploadCommand() {
 }
 
 async function analyzeCommand() {
-  const { parent, env, project } = values;
-  if (!VALID_ENVS.has(env) || !project?.length) {
+  const { parent, project } = values;
+  const env = values.env?.trim();
+  if (!env || !project?.length) {
     usage();
   }
 
